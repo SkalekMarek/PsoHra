@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PsoHra · Správa salonu</title>
+  <link rel="stylesheet" href="salon.css">
+  <script defer src="assets/sprite-data.js"></script>
+  <script defer src="assets/salon/room-data.js"></script>
+  <script defer src="assets/salon/station-data.js"></script>
+  <script defer src="assets/salon/player-data.js"></script>
+  <script defer src="salon-navigation.js"></script>
+  <script defer src="salon-care.js"></script>
+  <script defer src="salon.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="container top-inner">
+      <a class="brand" href="salon.html" aria-label="PsoHra, salon">
+        <span class="paw" aria-hidden="true"></span>PsoHra
+      </a>
+      <nav aria-label="PsoHra">
+        <a href="hra.html">Hrát</a>
+        <a href="index.html">Katalog psů</a>
+        <a href="#vybaveni">Vybavení</a>
+        <button type="button" id="sound" aria-pressed="true">Zvuk zapnutý</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <header class="page-head">
+      <div>
+        <h1>Psí salon</h1>
+        <p>Klikni na psa, stanoviště nebo místo na podlaze.</p>
+      </div>
+      <div class="till" aria-label="Pokladna">
+        <span>Pokladna</span>
+        <strong id="cash">0 Kč</strong>
+        <small id="served">0 hotových zakázek</small>
+      </div>
+    </header>
+
+    <div id="load-error" role="alert" hidden></div>
+    <div class="salon-grid">
+      <section class="scene" aria-label="Herní plocha">
+        <div class="scene-viewport" id="viewport">
+          <canvas id="room" width="384" height="256" aria-label="Psí salon shora. Všechna stanoviště a čekající psi jsou dostupní také tlačítky." role="img"></canvas>
+        </div>
+        <div class="scene-footer">
+          <span id="nearby">Připravuje se salon…</span>
+          <button id="use-nearby" type="button" disabled>Použít <kbd>E</kbd></button>
+        </div>
+      </section>
+
+      <aside class="work-panel" aria-label="Zakázky a péče">
+        <section id="orders" aria-labelledby="orders-heading">
+          <div class="panel-head">
+            <h2 id="orders-heading">Zakázka</h2>
+            <p id="order-status" aria-live="polite">Čekáme na prvního psa.</p>
+          </div>
+          <div id="current-order" hidden></div>
+          <div id="queue" class="queue"></div>
+          <div id="station-shortcuts" class="station-shortcuts" aria-label="Přejít ke stanovišti"></div>
+        </section>
+
+        <section id="care" aria-labelledby="care-title" hidden>
+          <div class="panel-head">
+            <h2 id="care-title"></h2>
+            <p id="care-instruction"></p>
+          </div>
+          <div class="care-body">
+            <canvas id="care-view" width="96" height="80" aria-label="Pes při péči" role="img"></canvas>
+            <div id="spot-controls" class="spot-controls" hidden></div>
+            <div id="rhythm-controls" hidden>
+              <div class="rhythm-track" aria-hidden="true">
+                <span class="rhythm-window"></span>
+                <span id="rhythm-marker"></span>
+              </div>
+              <p id="rhythm-label" class="rhythm-label" aria-live="polite"></p>
+              <div id="key-buttons" class="key-buttons" aria-label="Směr stisku"></div>
+            </div>
+            <div class="care-meter">
+              <label for="care-progress" id="care-count"></label>
+              <progress id="care-progress" value="0" max="4"></progress>
+            </div>
+            <p id="care-feedback" aria-live="polite"></p>
+          </div>
+          <button type="button" class="cancel" id="cancel-care">Přerušit péči</button>
+        </section>
+      </aside>
+    </div>
+
+    <section class="asset-panel" id="vybaveni" aria-labelledby="assets-title">
+      <header>
+        <h2 id="assets-title">Vybavení salonu</h2>
+        <a id="room-download" download>Podklad salonu (PNG)</a>
+      </header>
+      <div id="assets"></div>
+    </section>
+  </main>
+</body>
+</html>

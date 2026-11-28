@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PsoHra · Psí sprity</title>
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="assets/sprite-data.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="paw-mark" aria-hidden="true"></span>PsoHra</div>
+      <nav aria-label="PsoHra"><a class="salon-link" href="hra.html">Hrát <span aria-hidden="true">→</span></a><a href="salon.html">Správa salonu</a><a href="#format">Formát sprite sheetů <span aria-hidden="true">↓</span></a></nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-title">
+      <h1>Psí sprity</h1>
+      <p id="summary"></p>
+    </div>
+    <noscript><p>K prohlížení animací je potřeba zapnout JavaScript.</p></noscript>
+    <div id="load-error" role="alert" hidden></div>
+    <div class="workspace">
+      <section class="collection" aria-labelledby="catalog-heading">
+        <div class="section-head">
+          <h2 id="catalog-heading">Plemena</h2>
+          <label class="search">
+            <span class="search-glyph" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="Najít plemeno" aria-label="Najít plemeno">
+          </label>
+        </div>
+        <div class="gallery" id="gallery"></div>
+        <p id="no-results" class="empty" hidden>Žádné plemeno neodpovídá hledání.</p>
+      </section>
+
+      <section id="inspector" class="inspector" aria-labelledby="dog-name">
+        <div class="inspector-head">
+          <div>
+            <h2 id="dog-name"></h2>
+            <p id="dog-description"></p>
+          </div>
+          <a id="sheet-link" class="download" download>PNG <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="sprite" width="48" height="48" role="img"></canvas>
+          <span class="scale" aria-hidden="true" id="stage-scale"></span>
+        </div>
+        <div class="inspector-controls">
+          <fieldset>
+            <legend>Zbarvení</legend>
+            <div class="options palettes" id="palettes"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Stav srsti</legend>
+            <div class="options" id="looks"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Animace</legend>
+            <div class="options" id="motions"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Směr</legend>
+            <div class="options directions" id="directions"></div>
+          </fieldset>
+          <div class="transport">
+            <button id="play" type="button"></button>
+            <label class="speed" for="speed">Rychlost
+              <select id="speed">
+                <option value="0.25">0,25×</option>
+                <option value="0.5">0,5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+          </div>
+          <div class="scrub">
+            <label for="frame">Snímek <output id="frame-display" for="frame"></output></label>
+            <input id="frame" type="range" min="1" max="4" step="1" value="1">
+          </div>
+          <div class="cell" id="cell"></div>
+        </div>
+      </section>
+    </div>
+    <section class="format" id="format" aria-labelledby="format-heading">
+      <div class="format-head">
+        <div>
+          <h2 id="format-heading">Formát sprite sheetů</h2>
+          <p id="sheet-size"></p>
+        </div>
+      </div>
+      <div class="legend">
+        <div>
+          <h3>Sloupce</h3>
+          <p>Každé zbarvení má blok 12 snímků. V bloku jsou po čtyřech snímcích stání, chůze a reakce.</p>
+        </div>
+        <div>
+          <h3>Řádky</h3>
+          <p>Každý stav srsti má čtyři řádky v pořadí dolů, vlevo, vpravo, nahoru. Stavy následují v pořadí z náhledu.</p>
+        </div>
+      </div>
+      <details id="atlas">
+        <summary>Zobrazit celý sheet <span id="atlas-name"></span></summary>
+        <div class="sheet-scroll">
+          <img id="atlas-image" width="1728" height="960" alt="">
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

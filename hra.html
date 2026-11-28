@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PsoHra</title>
+  <link rel="stylesheet" href="salon.css">
+  <link rel="stylesheet" href="hra.css">
+  <link rel="preload" href="assets/fonts/PressStart2P-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script defer src="assets/sprite-data.js"></script>
+  <script defer src="assets/salon/room-data.js"></script>
+  <script defer src="assets/salon/station-data.js"></script>
+  <script defer src="assets/salon/player-data.js"></script>
+  <script defer src="salon-navigation.js"></script>
+  <script defer src="hra-display.js"></script>
+  <script defer src="salon-care.js"></script>
+  <script defer src="hra-start.js"></script>
+  <script defer src="salon.js"></script>
+</head>
+<body class="game-mode" data-mode="game">
+  <main id="game-shell" inert aria-label="PsoHra">
+    <section class="game-field" aria-label="Psí salon">
+      <div id="viewport">
+        <canvas id="room" width="384" height="256" aria-label="Psí salon. WASD nebo šipky ovládají chůzi. E zvedne psa nebo použije stanoviště. Mezerník psa položí." role="img"></canvas>
+      </div>
+      <header class="game-top">
+        <h1 class="game-brand">PsoHra</h1>
+        <div class="game-top-right">
+          <div class="game-till"><strong id="cash">0 Kč</strong><span id="served">0 zakázek</span></div>
+          <button type="button" class="pixel-button" id="sound" aria-pressed="true" aria-label="Zvuk zapnutý">Zvuk</button>
+          <button type="button" class="pixel-button" id="full-screen" aria-label="Celá obrazovka (F)" hidden>F</button>
+        </div>
+      </header>
+      <footer class="game-footer">
+        <div class="game-hints">
+          <p id="order-status" role="status">První pes brzy přijde.</p>
+          <p id="nearby"></p>
+          <p class="game-help"><kbd>WASD</kbd> nebo <kbd>↑←↓→</kbd> chůze · <kbd>E</kbd> použít · <kbd>Mezerník</kbd> položit</p>
+        </div>
+        <div class="game-actions">
+          <button type="button" class="pixel-button" id="use-nearby" disabled><span id="use-label">Použít</span> <kbd>E</kbd></button>
+          <button type="button" class="pixel-button" id="place-dog" disabled>Položit <kbd>Mezerník</kbd></button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <section id="loading-screen" class="game-curtain" aria-labelledby="intro-title">
+    <div class="title-content" id="intro-card">
+      <p id="intro-title">PsoHra</p>
+      <canvas id="intro-dog" width="48" height="48" aria-hidden="true"></canvas>
+      <div id="intro-loading">
+        <span id="intro-message" role="status">Salon se chystá…</span>
+        <progress id="intro-progress" value="0" max="1" aria-label="Načítání salonu"></progress>
+      </div>
+      <button id="start-game" class="pixel-button" type="button" hidden>Hrát <span aria-hidden="true">→</span></button>
+      <p id="load-error" role="alert" hidden></p>
+    </div>
+  </section>
+  <noscript>Pro hraní PsoHry zapni JavaScript.</noscript>
+
+  <section id="care" class="game-curtain" role="dialog" aria-modal="true" aria-labelledby="care-title" hidden>
+    <canvas id="care-view" width="144" height="96" aria-label="Detail stanoviště" role="img"></canvas>
+    <header class="care-top">
+      <div class="care-heading">
+        <h2 id="care-title" tabindex="-1"></h2>
+        <p id="care-instruction"></p>
+      </div>
+      <button type="button" class="pixel-button" id="cancel-care" aria-label="Přerušit péči">× Esc</button>
+    </header>
+    <div id="rhythm-controls" class="sr-only" hidden>
+      <p id="rhythm-label" aria-live="polite"></p>
+    </div>
+    <footer class="care-bottom">
+      <div class="care-meter">
+        <label for="care-progress" id="care-count"></label>
+        <progress id="care-progress" value="0" max="4"></progress>
+      </div>
+      <p id="care-feedback" class="care-status" aria-live="polite"></p>
+    </footer>
+  </section>
+</body>
+</html>
