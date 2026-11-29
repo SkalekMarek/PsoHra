@@ -1,8 +1,18 @@
 # PsoHra
 
-Otevři `hra.html` v prohlížeči. Po krátkém načtení tlačítko **Hrát** spustí směnu a požádá prohlížeč o celou obrazovku. Hra a detaily péče používají celou plochu karty i v prohlížečích, které režim celé obrazovky nepovolují. Pokud je režim dostupný, **F** jej přepíná. `salon.html` slouží ke správě a zkoušení vybavení. V `index.html` je katalog všech 20 psů a jejich animací. Stránky fungují z místní složky bez serveru a bez připojení k internetu.
+Otevři `hra.html` v prohlížeči. Tlačítko pod **Hrát** střídá obtížnost Easy, Medium a Hard. Po stisku **Hrát** se ukáže kvóta a začne směna. Hra požádá prohlížeč o celou obrazovku a používá celou plochu dostupné karty. `salon.html` slouží ke správě a zkoušení vybavení. V `index.html` je katalog všech 20 psů a jejich animací. Stránky fungují z místní složky bez serveru a bez připojení k internetu.
 
 ## Hraní v salonu
+
+Na každé obtížnosti máš **2:30 na tři zakázky**. Čas i kvótu vidíš vpravo nahoře také při péči. Zakázka se počítá po odevzdání psa na recepci. Po vypršení času se zobrazí výsledek směny.
+
+| Obtížnost | Místa při mytí / fénování | Šipky u drápků / srsti |
+| --- | ---: | ---: |
+| Easy | 4 / 4 | 4 / 5 |
+| Medium | 6 / 6 | 7 / 8 |
+| Hard | 8 / 8 | 10 / 12 |
+
+Na vyšších obtížnostech padají šipky rychleji.
 
 1. Choď šipkami nebo **WASD**. Kliknutím na podlahu zadáš místo a kadeřnice sama obejde nábytek.
 2. U psa stiskni **E** a zvedneš ho. **Mezerníkem** ho položíš, hotové kroky péče si pes zapamatuje. U zvýrazněného stanoviště otevře **E** detail.

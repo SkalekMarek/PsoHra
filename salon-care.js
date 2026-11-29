@@ -34,6 +34,10 @@
       sequence: [1, 3, 2, 0, 3], confirm: "Srst je upravená",
     },
   };
+  const DIFFICULTY = {
+    medium: { spots: 6, nails: [7, 1200], trim: [8, 1040] },
+    hard: { spots: 8, nails: [10, 940], trim: [12, 820] },
+  };
 
   const $ = (id) => document.getElementById(id);
   const panel = $("care");
@@ -126,15 +130,20 @@
       }
     }
 
-    function begin(id, dog, served, now) {
-      const spec = SERVICES[id];
+    function begin(id, dog, served, now, difficulty = "easy") {
+      const base = SERVICES[id];
+      const level = DIFFICULTY[difficulty];
+      const [actions, tempo] = level
+        ? base.sequence ? level[id] : [level.spots, 0]
+        : [base.actions, base.tempo];
+      const spec = { ...base, actions };
       active = {
         id, dog, spec, count: 0, lastHit: -Infinity, doneAt: 0,
         scenery: closeupFor?.(id),
-        spots: spec.sequence ? [] : spotsFor(dog, spec.look, petX, petY).map(([x, y]) => ({ x, y, coverage: 0, done: false })),
+        spots: spec.sequence ? [] : spotsFor(dog, spec.look, petX, petY, actions).map(([x, y]) => ({ x, y, coverage: 0, done: false })),
         pointer: null, selected: null, pointerId: null,
         beatStart: now + 380,
-        tempo: spec.tempo ? Math.max(920, spec.tempo - served * 22) : 0,
+        tempo: tempo ? Math.max(level ? 700 : 920, tempo - served * 22) : 0,
       };
       panel.hidden = false;
       if (shell) shell.inert = true;
@@ -437,6 +446,6 @@
       return active.spec.look;
     }
 
-    return { begin, update, keyboard, look, active: () => active };
+    return { begin, update, keyboard, look, active: () => active, cancel: () => exit(false) };
   };
 })();

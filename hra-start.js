@@ -6,10 +6,13 @@
     const card = document.getElementById("intro-card");
     const progress = document.getElementById("intro-progress");
     const button = document.getElementById("start-game");
+    const difficulty = document.getElementById("difficulty");
     const ctx = document.getElementById("intro-dog").getContext("2d");
+    const levels = ["Easy", "Medium", "Hard"];
     const beginning = performance.now();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let animate = true;
+    let level = 0;
     let reactionAt = -Infinity;
     let twinkle = null;
 
@@ -50,6 +53,12 @@
     card.addEventListener("pointerleave", () => { twinkle = null; });
     button.addEventListener("pointerenter", react);
     button.addEventListener("focus", react);
+    difficulty.addEventListener("click", () => {
+      level = (level + 1) % levels.length;
+      difficulty.dataset.level = levels[level].toLowerCase();
+      difficulty.textContent = `Difficulty: ${levels[level]}`;
+      react();
+    });
     requestAnimationFrame(draw);
 
     return {
@@ -58,11 +67,12 @@
         window.setTimeout(() => {
           document.getElementById("intro-loading").hidden = true;
           button.hidden = false;
+          difficulty.hidden = false;
           button.focus({ preventScroll: true });
           button.addEventListener("click", () => {
             animate = false;
             screen.classList.add("is-leaving");
-            start();
+            start(levels[level].toLowerCase());
             if (reduced) screen.hidden = true;
             else screen.addEventListener("animationend", () => { screen.hidden = true; }, { once: true });
           }, { once: true });

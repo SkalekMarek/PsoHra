@@ -37,6 +37,8 @@
   let makePath;
   let care;
   let startup;
+  let shift;
+  let difficulty = "easy";
   let roomView;
   let playing = false;
   let held = null;
@@ -140,8 +142,8 @@
     }
   }
 
-  function spotsFor(dog, look, x, y) {
-    const key = `${dog.spec.id}:${look}`;
+  function spotsFor(dog, look, x, y, count) {
+    const key = `${dog.spec.id}:${dog.palette}:${look}:${count}`;
     if (!spotCache.has(key)) {
       const surface = document.createElement("canvas");
       surface.width = surface.height = 48;
@@ -149,22 +151,42 @@
       const [sx, sy] = cell(dog, "west", look, "idle", 0);
       const fallback = [[13, 26], [20, 21], [26, 28], [33, 26]];
       let marks = fallback;
+      let candidates = [[14, 18], [26, 17], [34, 21], [18, 31], [29, 34], [37, 31]];
       try {
         buffer.drawImage(imageFor(dog.spec.sheet), sx, sy, 48, 48, 0, 0, 48, 48);
         const bytes = buffer.getImageData(0, 0, 48, 48).data;
         const opaque = (px, py) => bytes[(py * 48 + px) * 4 + 3] === 255;
         const columns = [];
+        const interior = [];
         for (let px = 3; px < 45; px += 1) {
           const middle = [];
           for (let py = 5; py < 40; py += 1) {
             if (opaque(px, py) && opaque(px - 2, py) && opaque(px + 2, py) &&
                 opaque(px, py - 2) && opaque(px, py + 2)) middle.push(py);
           }
-          if (middle.length > 3) columns.push([px, middle[Math.floor(middle.length * 0.55)]]);
+          if (middle.length > 3) {
+            columns.push([px, middle[Math.floor(middle.length * 0.55)]]);
+            for (const py of middle) interior.push([px, py]);
+          }
         }
-        if (columns.length >= 14) marks = [0.10, 0.36, 0.64, 0.90].map((q) => columns[Math.round(q * (columns.length - 1))]);
+        if (columns.length >= 14) {
+          marks = [0.10, 0.36, 0.64, 0.90].map((q) => columns[Math.round(q * (columns.length - 1))]);
+          candidates = interior;
+        }
       } catch {
         // Local file previews may restrict reading pixels from sibling images.
+      }
+      while (marks.length < count) {
+        let best = candidates[0];
+        let separation = -1;
+        for (const point of candidates) {
+          const distance = Math.min(...marks.map(([px, py]) => (point[0] - px) ** 2 + (point[1] - py) ** 2));
+          if (distance > separation) {
+            best = point;
+            separation = distance;
+          }
+        }
+        marks.push(best);
       }
       spotCache.set(key, marks);
     }
@@ -340,6 +362,7 @@
 
   function arrive(target, now) {
     if (care.active()) return;
+    if (shift && !shift.update(now, completed)) return;
     pressed.clear();
     player.path = [];
     player.action = null;
@@ -366,9 +389,11 @@
         held.direction = "west";
         held.path = makePath(held.p, room.entry);
         announce(`Zakázka vyřízena. +${held.service.price} Kč`);
-        $("cash").textContent = `${cash} Kč`;
-        $("served").textContent = completed === 1 ? "1 hotová zakázka" :
-          `${completed} ${completed >= 2 && completed <= 4 ? "hotové zakázky" : "hotových zakázek"}`;
+        if (!standalone) {
+          $("cash").textContent = `${cash} Kč`;
+          $("served").textContent = completed === 1 ? "1 hotová zakázka" :
+            `${completed} ${completed >= 2 && completed <= 4 ? "hotové zakázky" : "hotových zakázek"}`;
+        }
         held = null;
         if (completed === 1) nextArrival = Math.min(nextArrival, now + 2600);
         tone("sale");
@@ -382,7 +407,7 @@
     player.direction = "north";
     if (stepNeeded() === target.id) {
       held.state = "care";
-      care.begin(target.id, held, completed, now);
+      care.begin(target.id, held, completed, now, difficulty);
     } else {
       announce(held ? nextInstruction() : "Nejdřív zvedni psa, který si tuto péči objednal.");
     }
@@ -425,7 +450,8 @@
 
   function updateOrders() {
     if (standalone) {
-      $("place-dog").disabled = !held;
+      const drop = $("place-dog");
+      drop.hidden = drop.disabled = !held;
       return;
     }
     const queue = $("queue");
@@ -496,9 +522,13 @@
     const next = getNearby();
     if (next?.id === nearby?.id) return;
     nearby = next;
-    $("use-nearby").disabled = !nearby;
+    const use = $("use-nearby");
+    use.disabled = !nearby;
     $("nearby").textContent = nearby ? `V dosahu · ${nearby.title}` : standalone ? "" : "Vyber cíl na herní ploše nebo v panelu zakázky.";
-    if (standalone) $("use-label").textContent = nearby?.kind === "dog" ? "Zvednout" : nearby?.kind === "checkout" ? "Odevzdat" : "Použít";
+    if (standalone) {
+      use.hidden = !nearby;
+      $("use-label").textContent = nearby?.kind === "dog" ? "Zvednout" : nearby?.kind === "checkout" ? "Odevzdat" : "Použít";
+    }
   }
 
   function hitTest(x, y) {
@@ -631,6 +661,7 @@
   }
 
   function loop(now) {
+    if (shift && !shift.update(now, completed)) return;
     const dt = Math.min(0.05, (now - lastTick) / 1000);
     lastTick = now;
     if (now >= nextArrival) {
@@ -715,7 +746,7 @@
     }
 
     stage.addEventListener("pointerup", (event) => {
-      if (event.button !== 0 || care.active()) return;
+      if (!playing || event.button !== 0 || care.active()) return;
       const p = scenePoint(event);
       const target = hitTest(...p);
       if (target) call(target);
@@ -743,11 +774,6 @@
         return;
       }
       const key = event.key.toLowerCase();
-      if (standalone && key === "f" && !event.repeat && document.fullscreenEnabled) {
-        event.preventDefault();
-        toggleFullscreen();
-        return;
-      }
       if (standalone && Object.hasOwn(DIRECTION_KEYS, key)) {
         event.preventDefault();
         pressed.add(key);
@@ -794,25 +820,13 @@
     const resize = new ResizeObserver(measure);
     resize.observe(viewport);
     window.addEventListener("resize", measure);
-    if (standalone && document.fullscreenEnabled) {
-      const button = $("full-screen");
-      button.hidden = false;
-      button.setAttribute("aria-pressed", "false");
-      button.addEventListener("click", toggleFullscreen);
-      document.addEventListener("fullscreenchange", () => {
-        button.setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
-        measure();
-      });
-    }
+    if (standalone) document.addEventListener("fullscreenchange", measure);
   }
 
-  function toggleFullscreen() {
-    const button = $("full-screen");
-    if (!document.fullscreenEnabled || button.hidden) return;
-    const request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-    request.catch(() => {
-      if (!document.fullscreenElement) button.hidden = true;
-    });
+  function enterFullscreen() {
+    if (document.fullscreenEnabled && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
   }
 
   function buildAdmin() {
@@ -831,11 +845,22 @@
     $("nearby").textContent = "Vyber cíl na herní ploše nebo v panelu zakázky.";
   }
 
-  function beginShift() {
+  function beginShift(now = performance.now()) {
+    const shell = $("game-shell");
+    if (shell) shell.inert = false;
     playing = true;
-    startedAt = lastTick = performance.now();
+    startedAt = lastTick = now;
     nextArrival = startedAt + 900;
     requestAnimationFrame(loop);
+  }
+
+  function endShift() {
+    playing = false;
+    pressed.clear();
+    player.path = [];
+    player.action = null;
+    care.cancel();
+    $("game-shell").inert = true;
   }
 
   plantScene();
@@ -864,13 +889,13 @@
     });
     input();
     if (startup) {
+      shift = window.createSalonShift({ onStart: beginShift, onFinish: endShift });
       render(performance.now());
-      startup.ready(() => {
-        $("game-shell").inert = false;
-        document.activeElement.blur();
+      startup.ready((level) => {
+        difficulty = level;
         Promise.resolve(enableAudio()).then(() => tone("start"));
-        if (!document.fullscreenElement) toggleFullscreen();
-        beginShift();
+        enterFullscreen();
+        shift.begin();
       });
     } else {
       buildAdmin();

@@ -15,6 +15,7 @@
   <script defer src="hra-display.js"></script>
   <script defer src="salon-care.js"></script>
   <script defer src="hra-start.js"></script>
+  <script defer src="hra-shift.js"></script>
   <script defer src="salon.js"></script>
 </head>
 <body class="game-mode" data-mode="game">
@@ -23,23 +24,14 @@
       <div id="viewport">
         <canvas id="room" width="384" height="256" aria-label="Psí salon. WASD nebo šipky ovládají chůzi. E zvedne psa nebo použije stanoviště. Mezerník psa položí." role="img"></canvas>
       </div>
-      <header class="game-top">
-        <h1 class="game-brand">PsoHra</h1>
-        <div class="game-top-right">
-          <div class="game-till"><strong id="cash">0 Kč</strong><span id="served">0 zakázek</span></div>
-          <button type="button" class="pixel-button" id="sound" aria-pressed="true" aria-label="Zvuk zapnutý">Zvuk</button>
-          <button type="button" class="pixel-button" id="full-screen" aria-label="Celá obrazovka (F)" hidden>F</button>
-        </div>
-      </header>
       <footer class="game-footer">
-        <div class="game-hints">
-          <p id="order-status" role="status">První pes brzy přijde.</p>
+        <div class="sr-only">
+          <p id="order-status" role="status"></p>
           <p id="nearby"></p>
-          <p class="game-help"><kbd>WASD</kbd> nebo <kbd>↑←↓→</kbd> chůze · <kbd>E</kbd> použít · <kbd>Mezerník</kbd> položit</p>
         </div>
         <div class="game-actions">
-          <button type="button" class="pixel-button" id="use-nearby" disabled><span id="use-label">Použít</span> <kbd>E</kbd></button>
-          <button type="button" class="pixel-button" id="place-dog" disabled>Položit <kbd>Mezerník</kbd></button>
+          <button type="button" class="pixel-button" id="use-nearby" hidden disabled><span id="use-label">Použít</span> <kbd>E</kbd></button>
+          <button type="button" class="pixel-button" id="place-dog" hidden disabled>Položit <kbd>Mezerník</kbd></button>
         </div>
       </footer>
     </section>
@@ -53,7 +45,8 @@
         <span id="intro-message" role="status">Salon se chystá…</span>
         <progress id="intro-progress" value="0" max="1" aria-label="Načítání salonu"></progress>
       </div>
-      <button id="start-game" class="pixel-button" type="button" hidden>Hrát <span aria-hidden="true">→</span></button>
+      <button id="start-game" class="pixel-button menu-button" type="button" hidden>Hrát <span aria-hidden="true">→</span></button>
+      <button id="difficulty" class="pixel-button menu-button" data-level="easy" type="button" lang="en" hidden>Difficulty: Easy</button>
       <p id="load-error" role="alert" hidden></p>
     </div>
   </section>
@@ -66,7 +59,6 @@
         <h2 id="care-title" tabindex="-1"></h2>
         <p id="care-instruction"></p>
       </div>
-      <button type="button" class="pixel-button" id="cancel-care" aria-label="Přerušit péči">× Esc</button>
     </header>
     <div id="rhythm-controls" class="sr-only" hidden>
       <p id="rhythm-label" aria-live="polite"></p>
@@ -76,8 +68,23 @@
         <label for="care-progress" id="care-count"></label>
         <progress id="care-progress" value="0" max="4"></progress>
       </div>
-      <p id="care-feedback" class="care-status" aria-live="polite"></p>
+      <p id="care-feedback" class="sr-only" aria-live="polite"></p>
+      <button type="button" class="pixel-button" id="cancel-care" aria-label="Přerušit péči">× Esc</button>
     </footer>
+  </section>
+
+  <aside id="shift-hud" class="shift-hud" aria-label="Čas a kvóta" hidden>
+    <div class="shift-meter">
+      <time id="shift-time" role="timer" datetime="PT2M30S"></time>
+      <span id="shift-quota" lang="en"></span>
+    </div>
+    <button type="button" class="pixel-button" id="sound" aria-pressed="true" aria-label="Zvuk zapnutý">Zvuk</button>
+  </aside>
+  <section id="day-screen" class="game-curtain" aria-labelledby="day-title" lang="en" hidden>
+    <div class="title-content">
+      <h2 id="day-title" tabindex="-1"></h2>
+      <button id="restart-day" type="button" class="pixel-button menu-button" hidden>Play again</button>
+    </div>
   </section>
 </body>
 </html>
