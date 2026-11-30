@@ -153,10 +153,11 @@
       if (inGame && base.sequence) {
         const stage = day + (difficulty === "hard" ? 4 : difficulty === "medium" ? 2 : 0);
         const pressure = Math.log2(stage);
+        const fallMs = Math.max(310, 940 * 0.74 ** pressure);
         actions = 24 + Math.min(20, (stage - 1) * 2) + (id === "trim" ? 4 : 0);
         stream = {
           gapMs: Math.max(105, 480 * 0.66 ** pressure),
-          fallMs: Math.max(310, 940 * 0.74 ** pressure),
+          fallMs: difficulty === "hard" ? fallMs * 1.5 : fallMs,
           windowMs: Math.max(24, 115 - (stage - 1) * 9),
           pairChance: Math.min(0.9, 0.15 + (stage - 1) * 0.075),
           nextBeat: now + 250,
