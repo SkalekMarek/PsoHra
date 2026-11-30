@@ -31,7 +31,8 @@
   };
   const FRONT = { south: [0, 17], west: [-20, 0], east: [20, 0], north: [0, -17] };
   const pressed = new Set();
-  const player = { p: [192, 180], direction: "south", path: [], action: null, moving: false };
+  const playerStart = [192, 180];
+  const player = { p: [...playerStart], direction: "south", path: [], action: null, moving: false };
   const pathMarker = { p: null, until: 0 };
   const roster = [];
   let makePath;
@@ -39,6 +40,7 @@
   let startup;
   let shift;
   let difficulty = "easy";
+  let day = 1;
   let roomView;
   let playing = false;
   let held = null;
@@ -49,6 +51,7 @@
   let startedAt = 0;
   let nextArrival = Infinity;
   let lastTick = 0;
+  let frame;
   let soundOn = true;
   let audio;
   let noise;
@@ -398,6 +401,7 @@
         if (completed === 1) nextArrival = Math.min(nextArrival, now + 2600);
         tone("sale");
         updateOrders();
+        shift?.update(now, completed);
       } else {
         announce(held ? "K pokladně psa odnes až po dokončení péče." : "Na recepci se uzavírá hotová zakázka.");
       }
@@ -407,7 +411,7 @@
     player.direction = "north";
     if (stepNeeded() === target.id) {
       held.state = "care";
-      care.begin(target.id, held, completed, now, difficulty);
+      care.begin(target.id, held, completed, now, difficulty, day);
     } else {
       announce(held ? nextInstruction() : "Nejdřív zvedni psa, který si tuto péči objednal.");
     }
@@ -666,7 +670,8 @@
     lastTick = now;
     if (now >= nextArrival) {
       spawn();
-      nextArrival = now + Math.max(6800, 23700 - completed * 1450 - (now - startedAt) * 0.016);
+      nextArrival = now + Math.max(shift ? 3800 : 6800,
+        23700 - (day - 1) * 1500 - completed * 1450 - (now - startedAt) * 0.016);
     }
 
     movePlayer(dt);
@@ -674,6 +679,7 @@
       const target = player.action;
       player.action = null;
       arrive(target, now);
+      if (!playing) return;
     }
 
     let orderChanged = false;
@@ -698,7 +704,7 @@
     care.update(now, dt);
     updateNearby();
     render(now);
-    requestAnimationFrame(loop);
+    frame = requestAnimationFrame(loop);
   }
 
   function addAssetGroup(title, items, expanded = false) {
@@ -845,17 +851,31 @@
     $("nearby").textContent = "Vyber cíl na herní ploše nebo v panelu zakázky.";
   }
 
-  function beginShift(now = performance.now()) {
+  function beginShift(now = performance.now(), nextDay = 1) {
     const shell = $("game-shell");
     if (shell) shell.inert = false;
+    if (shift) {
+      day = nextDay;
+      completed = 0;
+      dogs = [];
+      held = null;
+      player.p = [...playerStart];
+      player.direction = "south";
+      player.moving = false;
+      hover = null;
+      pathMarker.p = null;
+      announce("");
+      updateOrders();
+    }
     playing = true;
     startedAt = lastTick = now;
     nextArrival = startedAt + 900;
-    requestAnimationFrame(loop);
+    frame = requestAnimationFrame(loop);
   }
 
   function endShift() {
     playing = false;
+    cancelAnimationFrame(frame);
     pressed.clear();
     player.path = [];
     player.action = null;

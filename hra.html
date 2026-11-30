@@ -75,6 +75,7 @@
 
   <aside id="shift-hud" class="shift-hud" aria-label="Čas a kvóta" hidden>
     <div class="shift-meter">
+      <span id="shift-day" lang="en"></span>
       <time id="shift-time" role="timer" datetime="PT2M30S"></time>
       <span id="shift-quota" lang="en"></span>
     </div>
@@ -83,6 +84,7 @@
   <section id="day-screen" class="game-curtain" aria-labelledby="day-title" lang="en" hidden>
     <div class="title-content">
       <h2 id="day-title" tabindex="-1"></h2>
+      <p id="day-summary"></p>
       <button id="restart-day" type="button" class="pixel-button menu-button" hidden>Play again</button>
     </div>
   </section>

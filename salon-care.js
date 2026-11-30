@@ -10,6 +10,8 @@
   const TYPED_KEYS = {
     arrowleft: 0, a: 0, arrowup: 1, w: 1, arrowdown: 2, s: 2, arrowright: 3, d: 3,
   };
+  const OPPOSITE_LANES = [[0, 3], [1, 2]];
+  const RHYTHM_HELP = "Až barevná šipka překryje šedou, stiskni její směr. U dvojice stiskni oba směry. Šipky nebo WASD.";
   const SERVICES = {
     wash: {
       title: "Mytí", help: "Klikni na označená místa na srsti a smyj pěnu.",
@@ -23,13 +25,13 @@
     },
     nails: {
       title: "Stříhání drápků", help: "Až šipka dopadne do zeleného pásu, stiskni stejný směr šipkami nebo WASD.",
-      closeupHelp: "Stiskni směr, až barevná šipka překryje šedou. Šipky nebo WASD.",
+      closeupHelp: RHYTHM_HELP,
       actions: 4, tool: "nail-clippers", look: "normal", tempo: 1450,
       sequence: [0, 3, 1, 2], confirm: "Drápky jsou hotové",
     },
     trim: {
       title: "Úprava srsti", help: "Stříhej šipkami nebo WASD, když padající šipka vstoupí do zeleného pásu.",
-      closeupHelp: "Stiskni směr, až barevná šipka překryje šedou. Šipky nebo WASD.",
+      closeupHelp: RHYTHM_HELP,
       actions: 5, tool: "scissors", look: "overgrown", tempo: 1250,
       sequence: [1, 3, 2, 0, 3], confirm: "Srst je upravená",
     },
@@ -44,6 +46,7 @@
   const canvas = $("care-view");
   const ctx = canvas.getContext("2d");
   const meter = $("care-progress");
+  const meterGroup = meter.closest(".care-meter");
   const spotButtons = $("spot-controls");
   const rhythm = $("rhythm-controls");
   const keyButtons = $("key-buttons");
@@ -82,6 +85,7 @@
     }
 
     function setMeter() {
+      if (active.stream) return;
       meter.value = active.count;
       meter.max = active.spec.actions;
       $("care-count").textContent = `${active.count} / ${active.spec.actions}`;
@@ -96,11 +100,10 @@
       const index = expected();
       buttons.forEach((button, n) => { button.dataset.target = String(n === index); });
       $("rhythm-label").textContent = `Stiskni ${KEYS[index].symbol} ${KEYS[index].name.toLocaleLowerCase("cs")}`;
-      if (!inGame) $("rhythm-marker").textContent = KEYS[index].symbol;
+      $("rhythm-marker").textContent = KEYS[index].symbol;
     }
 
     function hit(now) {
-      if (active.spec.sequence) active.lastHitKey = expected();
       active.count += 1;
       active.lastHit = now;
       playSound(active.count === active.spec.actions ? "complete" : "hit");
@@ -112,34 +115,59 @@
         return;
       }
       feedback(active.spec.sequence ? "Přesně." : "Hotovo. Zbývá další místo.");
-      if (active.spec.sequence) {
+      if (active.spec.sequence && !active.stream) {
         active.beatStart = now + 320;
         updateKey();
       }
     }
 
     function press(index, now) {
-      if (!active?.spec.sequence || active.doneAt || now < active.beatStart) return;
+      if (!active?.spec.sequence || active.doneAt) return;
+      if (active.stream) {
+        const { notes, windowMs, lastHitAt } = active.stream;
+        const noteIndex = notes.findIndex((note) => note.lane === index && Math.abs(now - note.targetAt) <= windowMs);
+        if (noteIndex !== -1) {
+          notes.splice(noteIndex, 1);
+          lastHitAt[index] = now;
+          hit(now);
+        }
+        return;
+      }
+      if (now < active.beatStart) return;
       const t = (now - active.beatStart) / active.tempo;
-      const onTarget = inGame ? Math.abs(noteY(t) - view.targetY) <= 6 : t >= 0.50 && t <= 0.91;
+      const onTarget = t >= 0.50 && t <= 0.91;
       if (index === expected() && onTarget) {
         hit(now);
       } else {
-        const guidance = inGame ? "Počkej na překrytí šipek." : "Počkej, až šipka spadne do zeleného pásu.";
-        feedback(index === expected() ? guidance : "Použij směr padající šipky.");
+        feedback(index === expected() ? "Počkej, až šipka spadne do zeleného pásu." : "Použij směr padající šipky.");
       }
     }
 
-    function begin(id, dog, served, now, difficulty = "easy") {
+    function begin(id, dog, served, now, difficulty = "easy", day = 1) {
       const base = SERVICES[id];
       const level = DIFFICULTY[difficulty];
-      const [actions, tempo] = level
+      let [actions, tempo] = level
         ? base.sequence ? level[id] : [level.spots, 0]
         : [base.actions, base.tempo];
+      let stream;
+      if (inGame && base.sequence) {
+        const stage = day + (difficulty === "hard" ? 4 : difficulty === "medium" ? 2 : 0);
+        const pressure = Math.log2(stage);
+        actions = 24 + Math.min(20, (stage - 1) * 2) + (id === "trim" ? 4 : 0);
+        stream = {
+          gapMs: Math.max(105, 480 * 0.66 ** pressure),
+          fallMs: Math.max(310, 940 * 0.74 ** pressure),
+          windowMs: Math.max(24, 115 - (stage - 1) * 9),
+          pairChance: Math.min(0.9, 0.15 + (stage - 1) * 0.075),
+          nextBeat: now + 250,
+          notes: [],
+          lastHitAt: KEYS.map(() => -Infinity),
+        };
+      }
       const spec = { ...base, actions };
       active = {
         id, dog, spec, count: 0, lastHit: -Infinity, doneAt: 0,
-        scenery: closeupFor?.(id),
+        scenery: closeupFor?.(id), stream,
         spots: spec.sequence ? [] : spotsFor(dog, spec.look, petX, petY, actions).map(([x, y]) => ({ x, y, coverage: 0, done: false })),
         pointer: null, selected: null, pointerId: null,
         beatStart: now + 380,
@@ -152,8 +180,9 @@
       $("care-instruction").textContent = (inGame && spec.closeupHelp) || spec.help;
       canvas.setAttribute("aria-label", `${dog.spec.name} · ${spec.title}`);
       canvas.dataset.pointer = String(!spec.sequence);
-      canvas.dataset.rhythm = String(inGame && Boolean(spec.sequence));
-      rhythm.hidden = !spec.sequence;
+      canvas.dataset.rhythm = String(Boolean(stream));
+      rhythm.hidden = !spec.sequence || Boolean(stream);
+      meterGroup.hidden = Boolean(stream);
       if (spotButtons) {
         spotButtons.hidden = Boolean(spec.sequence);
         spotButtons.replaceChildren();
@@ -163,7 +192,7 @@
       setMeter();
 
       if (spec.sequence) {
-        updateKey();
+        if (!stream) updateKey();
       } else if (spotButtons) {
         active.spots.forEach((_, index) => {
           const button = document.createElement("button");
@@ -346,24 +375,36 @@
       dot(x, y, "#f5f4dd");
     }
 
-    function noteY(phase) {
-      return Math.round(view.startY + (view.targetY - view.startY) * phase / 0.74);
-    }
-
     function paintArrow(lane, row, y) {
       const cell = 11;
       ctx.drawImage(arrowSheet, lane * cell, row * cell, cell, cell, view.lanes[lane] - 5, y - 5, cell, cell);
     }
 
     function paintRhythm(now) {
-      const age = now - active.lastHit;
+      const { notes, fallMs, lastHitAt } = active.stream;
       view.lanes.forEach((_, index) => {
-        const flash = index === active.lastHitKey && age < 230;
+        const flash = now - lastHitAt[index] < 120;
         paintArrow(index, flash ? 2 : 0, view.targetY);
       });
       if (active.doneAt) return;
-      const phase = (now - active.beatStart) / active.tempo;
-      if (phase >= 0) paintArrow(expected(), 1, noteY(phase));
+      for (const note of notes) {
+        const y = view.targetY + (view.targetY - view.startY) * (now - note.targetAt) / fallMs;
+        paintArrow(note.lane, 1, Math.round(y));
+      }
+    }
+
+    function updateStream(now) {
+      const stream = active.stream;
+      const exitMs = stream.fallMs * (view.height + 5 - view.targetY) / (view.targetY - view.startY);
+      stream.notes = stream.notes.filter((note) => now <= note.targetAt + exitMs);
+      if (now < stream.nextBeat) return;
+      const start = Math.max(stream.nextBeat, now - 50);
+      const targetAt = start + stream.fallMs;
+      const lanes = Math.random() < stream.pairChance
+        ? OPPOSITE_LANES[Math.floor(Math.random() * OPPOSITE_LANES.length)]
+        : [Math.floor(Math.random() * KEYS.length)];
+      for (const lane of lanes) stream.notes.push({ lane, targetAt });
+      stream.nextBeat = start + stream.gapMs * (0.85 + Math.random() * 0.30);
     }
 
     function renderPreview(now) {
@@ -401,7 +442,7 @@
       }
       if (inGame) {
         ctx.restore();
-        if (active.spec.sequence) paintRhythm(now);
+        if (active.stream) paintRhythm(now);
       }
     }
 
@@ -428,13 +469,15 @@
           spotButtons.children[i].disabled = active.spots[i].done;
         }
       }
-      if (active.spec.sequence) {
+      if (active.stream) {
+        if (!active.doneAt) updateStream(now);
+      } else if (active.spec.sequence) {
         let phase = (now - active.beatStart) / active.tempo;
         if (phase >= 1 && !active.doneAt) {
           active.beatStart = now;
           phase = 0;
         }
-        if (!inGame) $("rhythm-marker").style.top = `${Math.min(94, Math.max(10, phase * 100))}%`;
+        $("rhythm-marker").style.top = `${Math.min(94, Math.max(10, phase * 100))}%`;
       }
       renderPreview(now);
     }

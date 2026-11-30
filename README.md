@@ -4,20 +4,14 @@ Otevři `hra.html` v prohlížeči. Tlačítko pod **Hrát** střídá obtížno
 
 ## Hraní v salonu
 
-Na každé obtížnosti máš **2:30 na tři zakázky**. Čas i kvótu vidíš vpravo nahoře také při péči. Zakázka se počítá po odevzdání psa na recepci. Po vypršení času se zobrazí výsledek směny.
+První den máš **2:30 na tři zakázky**. Den, čas i kvótu vidíš vpravo nahoře také při péči. Zakázka se počítá po odevzdání psa na recepci. Splněním kvóty hned začne další den. Každý druhý den přibude zakázka ke kvótě a postupně ubývá čas na směnu. Hra pokračuje bez omezení počtu dnů, dokud některou kvótu nestihneš.
 
-| Obtížnost | Místa při mytí / fénování | Šipky u drápků / srsti |
-| --- | ---: | ---: |
-| Easy | 4 / 4 | 4 / 5 |
-| Medium | 6 / 6 | 7 / 8 |
-| Hard | 8 / 8 | 10 / 12 |
-
-Na vyšších obtížnostech padají šipky rychleji.
+Při mytí a fénování je na Easy potřeba vyčistit čtyři místa, na Medium šest a na Hard osm. S postupem dnů padají šipky rychleji, s kratšími rozestupy a častěji ve dvojicích. Vyšší obtížnosti začínají s náročnějším rytmem.
 
 1. Choď šipkami nebo **WASD**. Kliknutím na podlahu zadáš místo a kadeřnice sama obejde nábytek.
 2. U psa stiskni **E** a zvedneš ho. **Mezerníkem** ho položíš, hotové kroky péče si pes zapamatuje. U zvýrazněného stanoviště otevře **E** detail.
 3. Při mytí podrž tlačítko myši a veď sprchu přes hnědé skvrny. Mokrého psa vezmi k fénu. Kurzor se změní na ruční fén, který suší modré kapky, zatímco držíš tlačítko a přejíždíš přes srst.
-4. U drápků a střihu stiskni směr, když barevná šipka překryje stejně tvarovanou šedou šipku dole. Fungují klávesy se šipkami, **WASD** i kliknutí na šedý cíl. Správný zásah rozsvítí cíl a spustí zvuk a reakci psa.
+4. U drápků a střihu stiskni směr, když barevná šipka překryje stejně tvarovanou šedou šipku dole. Dvojice padají vždy vlevo a vpravo nebo nahoru a dolů. Každá šipka se počítá zvlášť. Fungují klávesy se šipkami, **WASD** i kliknutí na šedý cíl. Po chybě hra pokračuje a dosavadní zásahy se zachovají. Péče skončí po dosažení skrytého počtu zásahů.
 5. Hotovou zakázku uzavři na recepci. Částka se přičte k pokladně a pes odejde vchodem. S postupem směny se zkracuje interval mezi příchody psů.
 
 Péči lze přerušit tlačítkem nebo klávesou **Esc**. Rozpracovaný krok pak začne znovu, předchozí hotové kroky zůstanou započtené. Po obnovení stránky začíná nová směna.

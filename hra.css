@@ -54,7 +54,7 @@
   right: 14px;
   pointer-events: none;
 }
-.care-top { top: 14px; right: 188px; }
+.care-top { top: 14px; right: 198px; }
 .game-footer, .care-bottom { bottom: 12px; align-items: end; }
 .game-footer { justify-content: end; }
 .game-actions { display: flex; gap: 8px; align-items: center; }
@@ -77,7 +77,6 @@
 #shift-time { color: var(--honey); font-size: 16px; line-height: 22px; font-variant-numeric: tabular-nums; }
 #shift-time.is-urgent { color: #ff9b98; }
 #shift-quota { color: var(--cream); white-space: nowrap; }
-#shift-quota.is-met { color: var(--mint); }
 .game-mode .pixel-button {
   display: inline-block;
   border: 2px solid #9f7568;
@@ -188,6 +187,7 @@
   color: var(--mint);
   font-size: 8px;
 }
+.game-mode #cancel-care { margin-left: auto; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -200,7 +200,7 @@
 }
 @media (max-width: 620px) {
   .shift-hud { top: 7px; right: 7px; }
-  .care-top { top: 76px; }
+  .care-top { top: 90px; }
   .game-footer, .care-bottom { bottom: 7px; }
   .game-footer, .care-top, .care-bottom { left: 7px; right: 7px; gap: 6px; }
   .game-mode .care-heading h2 { font-size: 8px; line-height: 16px; }
